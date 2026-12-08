@@ -40,7 +40,7 @@ a{text-decoration:none;color:inherit}
 /* Кнопки запису через месенджер (мінімалістичний хендоф) */
 .book-channels{margin-top:18px}
 .book-channels-title{margin:0 0 12px;text-align:center;font-size:14px;font-weight:700;color:#5c6c78}
-.book-channels-row{display:flex;justify-content:center;gap:clamp(18px,7vw,34px)}
+.book-channels-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px clamp(14px,6vw,34px)}
 .channel-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;font:inherit;color:#42525c;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .channel-btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
 .channel-ico{display:grid;place-items:center;width:60px;height:60px;border-radius:var(--r-pill);color:#fff;box-shadow:0 8px 20px rgba(18,48,58,.16);transition:transform .12s ease,box-shadow .12s ease}
@@ -198,5 +198,5 @@ a{text-decoration:none;color:inherit}
 
 /* Заголовки без одного слова в останньому рядку. */
 h1,h2,h3{text-wrap:balance}
-.book-consent{margin:10px 0 4px}.book-consent-label{font-weight:500;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:#33444f;cursor:pointer}.book-consent-label input{width:18px;height:18px;margin:1px 0 0;flex:none}.book-consent-label a{color:var(--brand,#12303a);font-weight:700}
+.book-consent{margin:10px 0 4px}.book-consent .book-consent-label{font-weight:500;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:#33444f;cursor:pointer}.book-consent-label input{width:18px;height:18px;margin:1px 0 0;flex:none}.book-consent-label a{color:var(--brand,#12303a);font-weight:700}
 .book-confirm-saved{font-size:13px;margin:6px 0;color:#5c6c78}.book-confirm-saved.ok{color:#1f6b3a}.book-confirm-saved.fail{color:#9a3b2e;font-weight:700}

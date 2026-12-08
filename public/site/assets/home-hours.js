@@ -158,6 +158,9 @@
       var list = hours.filter(function (h) { return h.mode === mode && h.start && h.end; });
       if (!list.length) return;
       var text;
+      var cats = {};
+      list.forEach(function (h) { cats[h.category] = true; });
+      var keys = Object.keys(cats);
       if (mode === 'urgent') {
         text = list.some(function (h) { return h.text === 'цілодобово'; }) ? 'цілодобово' : list[0].days + ' ' + list[0].text;
       } else {
@@ -171,14 +174,14 @@
         order.sort(function (a, b) { return (b === 'пн–пт') - (a === 'пн–пт'); });
         text = order.map(function (d) { return d + ' ' + byDays[d].from + '–' + byDays[d].to; }).join(', ');
       }
-      items.push({ mode: mode, text: text });
+      items.push({ mode: mode, text: text, who: keys.length === 1 ? ({ military: 'військовим', civilian: 'платно' })[keys[0]] || '' : '' });
     });
     if (!items.length) return;
     box.replaceChildren.apply(box, items.map(function (m) {
       var li = document.createElement('li');
       li.className = 'hm-' + m.mode;
       var b = document.createElement('b');
-      b.textContent = MODE_LABELS[m.mode] + ':';
+      b.textContent = MODE_LABELS[m.mode] + (m.who ? ' (' + m.who + ')' : '') + ':';
       li.appendChild(b);
       li.appendChild(document.createTextNode(' ' + m.text));
       return li;

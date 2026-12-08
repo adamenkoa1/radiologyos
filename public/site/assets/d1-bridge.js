@@ -42,7 +42,8 @@ import { normalizePhone } from './patient-phone.js';
         body: JSON.stringify({
           code, name: data.name, phone: data.phone, category: /військ/i.test(category) ? 'military' : 'civilian', channel,
           date: data.date, time: data.time, items: data.items.map((it) => ({ code: it.code })),
-          consent: data.consent === true, website: data.website || '', elapsedMs: data.elapsedMs
+          consent: data.consent === true, website: data.website || '', elapsedMs: data.elapsedMs,
+          attribution: (window.rosAttribution && window.rosAttribution()) || undefined
         }),
         keepalive: true,
       }).then((r) => r.ok).catch(() => false);

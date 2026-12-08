@@ -43,6 +43,28 @@
     document.head.appendChild(umamiTag);
   } catch (e) { /* аналітика не критична */ }
 
+  // Звідки відвідувач прийшов на сайт (перша сторінка візиту): UTM-мітки посилання або домен сайту-джерела.
+  // Лише домен і мітки, без адрес сторінок і без персональних даних. Йде разом із заявкою (d1-bridge.js),
+  // щоб у CRM було видно, який канал приводить пацієнтів, які справді приходять.
+  var ATTR_KEY = 'radiologyos_attribution_v1';
+  function readAttribution() {
+    var tag = function (v) { return String(v || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40); };
+    var p = {};
+    try { new URLSearchParams(location.search || '').forEach(function (v, k) { p[k] = v; }); } catch (e) { /* старий браузер */ }
+    var refHost = '';
+    try {
+      var ref = document.referrer ? new URL(document.referrer) : null;
+      if (ref && ref.hostname && ref.hostname !== location.hostname) refHost = tag(ref.hostname.replace(/^www\./, ''));
+    } catch (e) { /* без referrer */ }
+    return { utmSource: tag(p.utm_source), utmMedium: tag(p.utm_medium), utmCampaign: tag(p.utm_campaign), refHost: refHost };
+  }
+  try {
+    if (!sessionStorage.getItem(ATTR_KEY)) sessionStorage.setItem(ATTR_KEY, JSON.stringify(readAttribution()));
+  } catch (e) { /* sessionStorage недоступний */ }
+  window.rosAttribution = function () {
+    try { return JSON.parse(sessionStorage.getItem(ATTR_KEY) || 'null') || readAttribution(); } catch (e) { return null; }
+  };
+
   // Публічний трекер: rosTrack('booking_started', { serviceCode });
   window.rosTrack = function (eventName, fields) {
     fields = fields || {};
