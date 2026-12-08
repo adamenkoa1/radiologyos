@@ -66,7 +66,6 @@ a{text-decoration:none;color:inherit}
 .hero-cost a{color:#18302f;font-weight:750;text-decoration:none;border-bottom:1px dashed rgba(18,48,58,.35)}
 .hero-cost a:hover{border-bottom-style:solid}
 .hero-cost>span{white-space:nowrap}
-.hero-modes{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:12px auto 0;padding:0;font-size:13px;color:#33444f}.hero-modes li{padding:4px 10px;border-radius:999px;background:#eef3f6}.hero-modes .hm-urgent{background:#fbeceb}
 .hero-lead-hours{margin:10px auto 0;text-align:center;color:#5c6c78;font-size:13px}
 /* «Моя заявка» без жодної послуги не показується (cart.js ставить is-empty) */
 .floating-cart.is-empty{display:none}
@@ -198,5 +197,3 @@ a{text-decoration:none;color:inherit}
 
 /* Заголовки без одного слова в останньому рядку. */
 h1,h2,h3{text-wrap:balance}
-.book-consent{margin:10px 0 4px}.book-consent-label{font-weight:500;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:#33444f;cursor:pointer}.book-consent-label input{width:18px;height:18px;margin:1px 0 0;flex:none}.book-consent-label a{color:var(--brand,#12303a);font-weight:700}
-.book-confirm-saved{font-size:13px;margin:6px 0;color:#5c6c78}.book-confirm-saved.ok{color:#1f6b3a}.book-confirm-saved.fail{color:#9a3b2e;font-weight:700}
