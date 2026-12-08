@@ -9,12 +9,14 @@
 <meta property="og:description" content="Відділення променевої діагностики у Чернігові: КТ, цифровий рентген, флюорографія та онлайн-запис."/>
 <meta property="og:url" content="https://radiologyos.tech/"/>
 <meta property="og:type" content="website"/>
-<meta property="og:image" content="https://radiologyos.tech/hospital-emblem.jpg"/>
+<meta property="og:image" content="https://radiologyos.tech/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
 <meta property="og:locale" content="uk_UA"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="КТ, рентген і флюорографія у Чернігові"/>
 <meta name="twitter:description" content="Відділення променевої діагностики у Чернігові: КТ, рентген, флюорографія, онлайн-запис."/>
-<meta name="twitter:image" content="https://radiologyos.tech/hospital-emblem.jpg"/>
+<meta name="twitter:image" content="https://radiologyos.tech/og-image.jpg"/>
 <link rel="canonical" href="https://radiologyos.tech/"/>
 <meta name="theme-color" content="#123d3a"/>
 <link rel="icon" href="/site/assets/icon.svg" type="image/svg+xml"/>
@@ -434,9 +436,10 @@ nav{margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0;font
 <main>
   <section class="hero-lead">
     <div class="wrap">
-      <h1 class="hero-lead-sub" data-ct="hero.lead">Рентген, флюорографія та КТ у Чернігові — висновок того ж дня</h1>
+      <h1 class="hero-lead-sub" data-ct="hero.lead">Рентген, флюорографія та КТ у Чернігові</h1>
       <p class="hero-lead-promise" data-ct="hero.sub">Платні дослідження: письмовий висновок — через 30–60 хвилин після дослідження. Записатися можна самостійно або за направленням лікаря, оплата — після дослідження. За 2025 рік — 29 700 досліджень (дані відділення).</p>
       <a class="hero-cta" href="/site/price.html">Записатися на дослідження</a>
+      <ul class="hero-modes" id="heroModes" aria-label="Режими прийому"><li class="hm-booking"><b>За записом:</b> пн–пт 10:00–16:30</li><li class="hm-queue"><b>Жива черга:</b> пн–пт 08:00–17:00</li><li class="hm-urgent"><b>Екстрено:</b> цілодобово</li></ul>
       <p class="hero-lead-hours"><span data-ct="hero.hours.label">Відділення працює</span> <span id="heroHours" data-ct-auto="з «Графіка роботи»">пн–пт 08:00–17:00</span> · <span data-ct="hero.hours.phone">Телефон відділення</span> <a href="tel:+380972808899">+380 97 280 88 99</a></p>
     </div>
   </section>
@@ -638,13 +641,9 @@ nav{margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0;font
       </a>
       <a class="contact-card address-row" href="https://www.google.com/maps/dir/?api=1&amp;destination=51.497850848799%2C31.3094428162464&amp;travelmode=driving" rel="noopener" target="_blank" aria-label="Прокласти маршрут до госпіталю">
         <span class="address-label" data-ct="contact.address.label">Адреса</span>
-        <span class="address-text" id="scAddress" data-ct="contact.address">м. Чернігів, вул. Полуботка, 40</span>
+        <span class="address-text" id="scAddress" data-ct="contact.address">м. Чернігів, вул. Гетьмана Полуботка, 40</span>
         <span class="address-arrow" aria-hidden="true">›</span>
       </a>
-      <div class="contact-card address-row hours-row" id="scHoursRow" style="display:none;margin-top:10px">
-        <span class="address-label">Режим роботи</span>
-        <span class="address-text" id="scHours"></span>
-      </div>
       <div class="visit-card" id="visit">
         <h3 class="visit-title" data-ct="visit.title">Порядок проходу до відділення</h3>
         <p class="visit-intro" data-ct="visit.intro">Чернігівський військовий госпіталь, вул. Гетьмана Полуботка, 40. Вхід — через КПП.</p>
@@ -656,6 +655,7 @@ nav{margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0;font
         </ol>
       </div>
       <p class="licence-line" data-ct="contact.licence">Ліцензія МОЗ на медичну практику серія АГ № 602665 від 21.07.2011. Ліцензія Держатомрегулювання на використання джерел іонізуючого випромінювання № ОВ 011260, діє до 08.11.2027.</p>
+      <p class="staff-link privacy-link"><a href="/site/privacy.html">Політика конфіденційності</a></p>
       <p class="staff-link"><a href="/admin/schedule" rel="nofollow">Вхід для персоналу</a></p>
     </div>
   </section>
@@ -683,6 +683,11 @@ nav{margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0;font
         <label for="patientName">Прізвище, ім’я та по батькові <span class="req">*</span></label>
         <input autocomplete="name" id="patientName" required placeholder="Іваненко Іван Іванович"/>
         <span class="field-error">Вкажіть прізвище, ім’я та по батькові</span>
+      </div>
+      <div class="field">
+        <label for="patientPhone">Телефон <span class="req">*</span></label>
+        <input id="patientPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="0XX XXX XX XX"/>
+        <span class="field-error">Вкажіть номер телефону, щоб ми могли підтвердити запис</span>
       </div>
       <div class="field">
         <label for="desiredDate">Бажана дата <span class="req">*</span></label>
@@ -752,7 +757,7 @@ nav{margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0;font
 <script src="/site/assets/modal-a11y.js" defer></script>
 <script src="/site/assets/cart.js" defer></script>
 <script src="/site/assets/site-analytics.js" defer></script>
-<script src="/site/assets/d1-bridge.js" defer></script>
+<script type="module" src="/site/assets/d1-bridge.js"></script>
 <script src="/site/assets/home-hours.js" defer></script>
 <script src="/site/assets/name-suggest.js" defer></script>
 </body>
