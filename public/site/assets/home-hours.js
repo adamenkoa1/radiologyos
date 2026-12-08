@@ -147,6 +147,44 @@
     box.textContent = order.map(function (d) { return d + ' ' + byDays[d].from + '–' + byDays[d].to; }).join(', ');
   }
 
+  // «Режими прийому» під кнопкою: за записом / жива черга / екстрено — окремо, щоб години відділення не плутали
+  // з годинами запису. Так само рахує сервер (site-render.mjs, heroModes).
+  var MODE_LABELS = { booking: 'За записом', queue: 'Жива черга', urgent: 'Екстрено' };
+  function heroModes(hours) {
+    var box = document.getElementById('heroModes');
+    if (!box) return;
+    var items = [];
+    ['booking', 'queue', 'urgent'].forEach(function (mode) {
+      var list = hours.filter(function (h) { return h.mode === mode && h.start && h.end; });
+      if (!list.length) return;
+      var text;
+      if (mode === 'urgent') {
+        text = list.some(function (h) { return h.text === 'цілодобово'; }) ? 'цілодобово' : list[0].days + ' ' + list[0].text;
+      } else {
+        var byDays = {}, order = [];
+        list.forEach(function (h) {
+          var g = byDays[h.days];
+          if (!g) { g = byDays[h.days] = { from: h.start, to: h.end }; order.push(h.days); }
+          if (toMin(h.start) < toMin(g.from)) g.from = h.start;
+          if (toMin(h.end) > toMin(g.to)) g.to = h.end;
+        });
+        order.sort(function (a, b) { return (b === 'пн–пт') - (a === 'пн–пт'); });
+        text = order.map(function (d) { return d + ' ' + byDays[d].from + '–' + byDays[d].to; }).join(', ');
+      }
+      items.push({ mode: mode, text: text });
+    });
+    if (!items.length) return;
+    box.replaceChildren.apply(box, items.map(function (m) {
+      var li = document.createElement('li');
+      li.className = 'hm-' + m.mode;
+      var b = document.createElement('b');
+      b.textContent = MODE_LABELS[m.mode] + ':';
+      li.appendChild(b);
+      li.appendChild(document.createTextNode(' ' + m.text));
+      return li;
+    }));
+  }
+
   // Головна кнопка (на прайс): «Записатися на дослідження», поки в цивільних є години запису; лише жива черга —
   // «Ціни та години прийому». Так само рахує сервер (site-render.mjs).
   function heroCta(hours) {
@@ -162,6 +200,7 @@
   fetch('/api/public-hours', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || !Array.isArray(d.hours) || !d.hours.length) return;
     try { heroHours(d.hours); } catch (e) { /* лишається вбудований текст */ }
+    try { heroModes(d.hours); } catch (e) { /* лишається вбудований текст */ }
     try { heroCta(d.hours); } catch (e) { /* лишається вбудований текст */ }
     try { military(d.hours); } catch (e) { /* лишається вбудований текст */ }
     try { civilian(d.hours); } catch (e) { /* без розкладу */ }
