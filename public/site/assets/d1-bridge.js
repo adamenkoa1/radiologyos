@@ -1,10 +1,10 @@
 /* RadiologyOS — мінімалістичний запис через месенджер.
-   Пацієнт обирає дослідження (кошик), вказує ПІБ + бажану дату й час і
-   надсилає заявку адміністратору у Viber / WhatsApp або телефонує. Публічний
-   сайт НЕ створює запис у базі, не вимагає телефон/пошту/дату народження,
-   реєстрацію кабінету чи передоплату — заявку оформлює адміністратор із
-   отриманого повідомлення. Підключається на index.html, price.html
+   Пацієнт обирає дослідження (кошик), вказує ПІБ, телефон, бажану дату й час.
+   Заявка зберігається у CRM та відкривається месенджер для ручного надсилання.
+   Підключається на index.html, price.html
    (цивільний кошик `cart`) і military.html (`militaryCart`). */
+import { normalizePhone } from './patient-phone.js';
+
 (function () {
   // Номер відділення: з «Тексти сайту» (site-texts.js), інакше — вбудований.
   const adminIntl = () => (window.SiteTexts && window.SiteTexts.phoneIntl) || '380972808899'; // для wa.me / viber
@@ -31,24 +31,29 @@
   }
 
   // Зберігає заявку на сервері у фоні (не затримує відкриття месенджера).
+  // Повертає Promise<boolean>: чи збережено заявку у відділенні (показуємо пацієнту в підтвердженні).
+  // consent — галочка згоди на обробку персональних даних; website і elapsedMs — захист від ботів
+  // (приховане поле, яке людина не заповнює, і час заповнення форми).
   function saveRequest(code, category, data, channel) {
     try {
-      fetch('/api/site-requests', {
+      return fetch('/api/site-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          code, name: data.name, category: /військ/i.test(category) ? 'military' : 'civilian', channel,
-          date: data.date, time: data.time, items: data.items.map((it) => ({ code: it.code }))
+          code, name: data.name, phone: data.phone, category: /військ/i.test(category) ? 'military' : 'civilian', channel,
+          date: data.date, time: data.time, items: data.items.map((it) => ({ code: it.code })),
+          consent: data.consent === true, website: data.website || '', elapsedMs: data.elapsedMs
         }),
         keepalive: true,
-      }).catch(() => {});
-    } catch (e) { /* заявка все одно піде в месенджер */ }
+      }).then((r) => r.ok).catch(() => false);
+    } catch (e) { return Promise.resolve(false); /* заявка все одно піде в месенджер */ }
   }
 
   // Час — точна година з «Графіка роботи» (/api/availability), яку пацієнт обрав у формі.
 
-  function bookingMessage(name, category, items, date, time, code) {
+  function bookingMessage(name, phone, category, items, date, time, code) {
     const lines = [`Добрий день! Хочу записатися на дослідження.${code ? ' Заявка №' + code : ''}`, `Пацієнт: ${name}`];
+    lines.push(`Телефон: +${phone}`);
     if (category) lines.push(`Категорія: ${category}`);
     lines.push('Дослідження:');
     let total = 0;
@@ -136,21 +141,56 @@
   function bindBooking(form, ids, getCart, category) {
     if (!form) return;
     const row = form.querySelector('.book-channels-row');
-    if (row && !form.querySelector('.book-privacy')) {
-      const note = document.createElement('p');
-      note.className = 'book-privacy';
-      note.style.cssText = 'font-size:12px;color:#5c6c78;margin:8px 0 0';
-      note.textContent = 'Заявку (ПІБ, дослідження, бажаний день) буде збережено у відділенні для запису.';
-      row.insertAdjacentElement('afterend', note);
+    // Згода на обробку персональних даних (обов'язкова) і приховане поле-пастка для ботів — перед кнопками
+    // месенджерів, однаково на всіх сторінках із формою.
+    const channels = form.querySelector('.book-channels');
+    let consentEl = null;
+    let trapEl = null;
+    if (channels && !form.querySelector('.book-consent')) {
+      const field = document.createElement('div');
+      field.className = 'field book-consent';
+      const label = document.createElement('label');
+      label.className = 'book-consent-label';
+      consentEl = document.createElement('input');
+      consentEl.type = 'checkbox';
+      consentEl.required = true;
+      consentEl.id = (ids.name || 'book') + 'Consent';
+      label.appendChild(consentEl);
+      label.appendChild(document.createTextNode(' Погоджуюсь на обробку моїх персональних даних (ПІБ, телефон, обрані дослідження) для запису на дослідження. '));
+      const link = document.createElement('a');
+      link.href = '/site/privacy.html';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Політика конфіденційності';
+      label.appendChild(link);
+      const err = document.createElement('span');
+      err.className = 'field-error';
+      err.textContent = 'Щоб записатися, підтвердьте згоду на обробку персональних даних';
+      field.appendChild(label);
+      field.appendChild(err);
+      channels.parentNode.insertBefore(field, channels);
+      const trap = document.createElement('div');
+      trap.className = 'book-hp';
+      trap.setAttribute('aria-hidden', 'true');
+      trap.style.cssText = 'position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden';
+      trapEl = document.createElement('input');
+      trapEl.type = 'text';
+      trapEl.name = 'website';
+      trapEl.tabIndex = -1;
+      trapEl.autocomplete = 'off';
+      trap.appendChild(trapEl);
+      channels.parentNode.insertBefore(trap, channels);
     }
+    const openedAt = Date.now();
     const nameEl = document.getElementById(ids.name);
+    const phoneEl = document.getElementById(ids.phone);
     const dateEl = document.getElementById(ids.date);
     const timeEl = document.getElementById(ids.time);
     // Нативний пікер дати не пропонує минулі дні (користувач усе ще може ввести
     // вручну — це перевіряє collect()).
     if (dateEl && dateEl.type === 'date' && !dateEl.min) dateEl.min = kyivToday();
-    [nameEl, dateEl, timeEl].forEach((el) => {
-      if (el) el.addEventListener('input', () => clearInvalid(el));
+    [nameEl, phoneEl, dateEl, timeEl, consentEl].forEach((el) => {
+      if (el) el.addEventListener(el === consentEl ? 'change' : 'input', () => clearInvalid(el));
     });
     // Вибір часу: кнопки з вільними годинами на обраний день для обраних досліджень (сервер:
     // /api/availability). Зайняті й минулі години — неактивні.
@@ -288,22 +328,26 @@
     function collect() {
       const items = cartItems(getCart());
       const name = (nameEl && nameEl.value || '').trim();
+      const phone = normalizePhone(phoneEl && phoneEl.value);
       const date = (dateEl && dateEl.value) || '';
       const time = (timeEl && timeEl.value) || '';
       if (!items.length) { alert('Оберіть щонайменше одне дослідження.'); return null; }
       if (!name) { markInvalid(nameEl); return null; }
+      if (!phone) { markInvalid(phoneEl, 'Вкажіть номер телефону, щоб ми могли підтвердити запис'); return null; }
       if (!date) { markInvalid(dateEl); return null; }
+      if (consentEl && !consentEl.checked) { markInvalid(consentEl); return null; }
+      const guard = { consent: !consentEl || consentEl.checked, website: trapEl ? trapEl.value : '', elapsedMs: Date.now() - openedAt };
       if (offline && !time) {
         const today = kyivToday();
         if (date < today) { markInvalid(dateEl, 'Ця дата вже минула — оберіть сьогоднішню або пізнішу.'); return null; }
-        return { items, name, date, time: '' };
+        return { items, name, phone, date, time: '', ...guard };
       }
       if (!time) { markInvalid(timeEl, availNote && availNote.textContent ? availNote.textContent : 'Оберіть зручний час — натисніть на вільну годину.'); return null; }
       const today = kyivToday();
       if (date < today) { markInvalid(dateEl, 'Ця дата вже минула — оберіть сьогоднішню або пізнішу.'); return null; }
       if (date === today && time <= kyivNowTime()) { markInvalid(timeEl, 'Цей час сьогодні вже минув — оберіть пізніший.'); return null; }
       if (slotBox && !offered.some((s) => s.time === time && s.available)) { markInvalid(timeEl, 'Цей час уже зайнятий — оберіть інший.'); return null; }
-      return { items, name, date, time };
+      return { items, name, phone, date, time, ...guard };
     }
 
     form.querySelectorAll('[data-book]').forEach((btn) => {
@@ -317,12 +361,12 @@
           window.rosTrack('booking_started', { serviceCode: first.code || '' });
         }
         const code = requestCode();
-        const text = bookingMessage(data.name, category, data.items, data.date, data.time, code);
+        const text = bookingMessage(data.name, data.phone, category, data.items, data.date, data.time, code);
         const channel = ['viber', 'telegram'].includes(btn.dataset.book) ? btn.dataset.book : 'whatsapp';
-        saveRequest(code, category, data, channel);
+        const saved = saveRequest(code, category, data, channel);
         if (btn.dataset.book === 'whatsapp') {
           window.open(`https://wa.me/${adminIntl()}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-          showBookConfirm(form, 'WhatsApp', text);
+          showBookConfirm(form, 'WhatsApp', text, saved, code);
         } else if (btn.dataset.book === 'viber') {
           // Viber не дає підставити текст у чат конкретного контакту, тож
           // копіюємо заявку в буфер і відкриваємо чат адміністратора.
@@ -331,7 +375,7 @@
             ? 'Текст заявки скопійовано. Вставте його у повідомлення Viber'
             : 'Не вдалося скопіювати автоматично — текст заявки нижче, скопіюйте вручну або зателефонуйте');
           window.location.href = `viber://chat?number=%2B${adminIntl()}`;
-          showBookConfirm(form, 'Viber', text);
+          showBookConfirm(form, 'Viber', text, saved, code);
         } else if (btn.dataset.book === 'telegram') {
           // Telegram теж не підставляє текст у чат контакту за номером — копіюємо заявку
           // і відкриваємо чат реєстратури в застосунку Telegram.
@@ -340,7 +384,7 @@
             ? 'Текст заявки скопійовано. Вставте його у повідомлення Telegram'
             : 'Не вдалося скопіювати автоматично — текст заявки нижче, скопіюйте вручну або зателефонуйте');
           window.location.href = `tg://resolve?phone=${adminIntl()}`;
-          showBookConfirm(form, 'Telegram', text);
+          showBookConfirm(form, 'Telegram', text, saved, code);
         }
       });
     });
@@ -349,7 +393,7 @@
   // Підтвердження після відкриття месенджера: заявка вважається надісланою лише
   // після того, як користувач натисне «Надіслати». Нагадуємо про це й даємо
   // запасні шляхи (скопіювати текст / зателефонувати), якщо месенджер не відкрився.
-  function showBookConfirm(form, channel, text) {
+  function showBookConfirm(form, channel, text, saved, code) {
     let box = form.querySelector('.book-confirm');
     if (!box) {
       box = document.createElement('div');
@@ -361,6 +405,7 @@
     box.innerHTML =
       '<p class="book-confirm-title">Майже готово</p>' +
       '<p class="book-confirm-text">Ми відкрили ' + channel + '. Щоб завершити запис, <strong>надішліть підготовлене повідомлення</strong> адміністратору. Якщо ' + channel + ' не відкрився — скопіюйте текст заявки нижче або зателефонуйте.</p>' +
+      '<p class="book-confirm-saved" role="status">Зберігаємо заявку у відділенні…</p>' +
       '<textarea class="book-confirm-field" rows="6" readonly aria-label="Текст заявки"></textarea>' +
       '<div class="book-confirm-actions">' +
         '<button type="button" class="book-confirm-copy">Скопіювати текст заявки</button>' +
@@ -371,6 +416,18 @@
     // точкою відмови, коли браузер блокує clipboard (напр. in-app webview).
     const field = box.querySelector('.book-confirm-field');
     if (field) field.value = text;
+    // Чи дійшла заявка до відділення (CRM). Якщо ні — пацієнт має обов'язково надіслати повідомлення або подзвонити.
+    const savedEl = box.querySelector('.book-confirm-saved');
+    if (savedEl && saved && typeof saved.then === 'function') {
+      saved.then((ok) => {
+        if (!savedEl.isConnected) return;
+        savedEl.classList.toggle('ok', ok);
+        savedEl.classList.toggle('fail', !ok);
+        savedEl.textContent = ok
+          ? 'Заявку' + (code ? ' №' + code : '') + ' збережено у відділенні. Адміністратор підтвердить запис у месенджері.'
+          : 'Не вдалося зберегти заявку на сайті. Обов’язково надішліть повідомлення в ' + channel + ' або зателефонуйте.';
+      });
+    } else if (savedEl) savedEl.remove();
     const copyBtn = box.querySelector('.book-confirm-copy');
     if (copyBtn) copyBtn.addEventListener('click', async () => {
       const copied = await copyText(text);
@@ -409,13 +466,13 @@
 
   bindBooking(
     document.getElementById('requestForm'),
-    { name: 'patientName', date: 'desiredDate', time: 'desiredTime' },
+    { name: 'patientName', phone: 'patientPhone', date: 'desiredDate', time: 'desiredTime' },
     () => (typeof cart !== 'undefined' && Array.isArray(cart) ? cart : []),
     'Цивільний пацієнт',
   );
   bindBooking(
     document.getElementById('militaryRequestForm'),
-    { name: 'militaryPatientName', date: 'militaryDesiredDate', time: 'militaryDesiredTime' },
+    { name: 'militaryPatientName', phone: 'militaryPatientPhone', date: 'militaryDesiredDate', time: 'militaryDesiredTime' },
     () => (typeof militaryCart !== 'undefined' && Array.isArray(militaryCart) ? militaryCart : []),
     'Військовослужбовець',
   );
