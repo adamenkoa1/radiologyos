@@ -34,6 +34,7 @@ import { normalizePhone } from './patient-phone.js';
   // Повертає Promise<boolean>: чи збережено заявку у відділенні (показуємо пацієнту в підтвердженні).
   // consent — галочка згоди на обробку персональних даних; website і elapsedMs — захист від ботів
   // (приховане поле, яке людина не заповнює, і час заповнення форми).
+  let lastTelegram = '';
   function saveRequest(code, category, data, channel) {
     try {
       return fetch('/api/site-requests', {
@@ -46,7 +47,12 @@ import { normalizePhone } from './patient-phone.js';
           attribution: (window.rosAttribution && window.rosAttribution()) || undefined
         }),
         keepalive: true,
-      }).then((r) => r.ok).catch(() => false);
+      }).then(async (r) => {
+        // Відповідь: { code, telegram } — посилання на бота відділення, щоб отримати підтвердження в Telegram (якщо бот увімкнено).
+        const d = r.ok ? await r.json().catch(() => ({})) : {};
+        lastTelegram = typeof d.telegram === 'string' && /^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=[A-Za-z0-9_-]{16}$/.test(d.telegram) ? d.telegram : '';
+        return r.ok;
+      }).catch(() => false);
     } catch (e) { return Promise.resolve(false); /* заявка все одно піде в месенджер */ }
   }
 
@@ -427,6 +433,17 @@ import { normalizePhone } from './patient-phone.js';
         savedEl.textContent = ok
           ? 'Заявку' + (code ? ' №' + code : '') + ' збережено у відділенні. Адміністратор підтвердить запис у месенджері.'
           : 'Не вдалося зберегти заявку на сайті. Обов’язково надішліть повідомлення в ' + channel + ' або зателефонуйте.';
+        // Безкоштовне підтвердження й нагадування від бота відділення в Telegram.
+        if (ok && lastTelegram && !box.querySelector('.book-confirm-tg')) {
+          const a = document.createElement('a');
+          a.className = 'book-confirm-tg book-confirm-call';
+          a.href = lastTelegram; a.target = '_blank'; a.rel = 'noopener';
+          a.textContent = 'Отримати підтвердження в Telegram';
+          const hint = document.createElement('p');
+          hint.className = 'book-confirm-text';
+          hint.textContent = 'Натисніть «Start» у боті — він напише, коли запис підтвердять, і нагадає напередодні.';
+          savedEl.after(a, hint);
+        }
       });
     } else if (savedEl) savedEl.remove();
     const copyBtn = box.querySelector('.book-confirm-copy');
