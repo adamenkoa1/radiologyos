@@ -68,7 +68,27 @@ import { normalizePhone } from './patient-phone.js';
     return /^[0-9A-Z]{16}$/.test(raw) ? raw.match(/.{4}/g).join('-') : null;
   }
 
+  // English page (i18n.js): the message the patient sends is in English too — they must be able to read what they send.
+  const EN = !!(window.SiteI18n && window.SiteI18n.lang === 'en');
+  function bookingMessageEn(name, phone, category, items, date, time, code, eReferral) {
+    const t = (x) => window.SiteI18n.t(x);
+    const lines = [`Hello! I would like to book an examination.${code ? ' Request No. ' + code : ''}`, `Patient: ${name}`, `Phone: +${phone}`];
+    if (eReferral) lines.push(`E-referral: ${eReferral}`);
+    if (category) lines.push(`Category: ${/військ/i.test(category) ? 'military serviceman' : 'civilian patient'}`);
+    lines.push('Examinations:');
+    let total = 0;
+    items.forEach((it) => {
+      total += it.price;
+      lines.push(`- ${it.code ? it.code + ' — ' : ''}${t(it.name)}${it.price > 0 ? ' (' + t(money(it.price)) + ')' : ''}`);
+    });
+    if (total > 0) lines.push(`Estimated total: ${t(money(total))} (to be confirmed by the department)`);
+    lines.push(`Preferred date: ${humanDate(date)}`);
+    lines.push(`Preferred time: ${time || 'please suggest'}`);
+    lines.push('(sent from the English version of the site)');
+    return lines.join('\n');
+  }
   function bookingMessage(name, phone, category, items, date, time, code, eReferral) {
+    if (EN) return bookingMessageEn(name, phone, category, items, date, time, code, eReferral);
     const lines = [`Добрий день! Хочу записатися на дослідження.${code ? ' Заявка №' + code : ''}`, `Пацієнт: ${name}`];
     lines.push(`Телефон: +${phone}`);
     if (eReferral) lines.push(`Е-направлення: ${eReferral}`);

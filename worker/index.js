@@ -25,6 +25,14 @@ const REDIRECTS = {
 };
 // Pages of the studies (made by the server, study-pages.mjs; files of the snapshot under site/).
 const STUDY = { '/fluorography': '/site/fluorography.html', '/xray': '/site/xray.html', '/ct': '/site/ct.html', '/ct/contrast': '/site/ct-contrast.html' };
+// English version (site-i18n.mjs in radiology-next): /en/… → the translated pages of the snapshot (site/en/).
+const EN = {
+  '/en/': '/site/en/index.html', '/en/price': '/site/en/price.html', '/en/military': '/site/en/military.html', '/en/privacy': '/site/en/privacy.html',
+  '/en/my-booking': '/site/en/my-booking.html', '/en/fluorography': '/site/en/fluorography.html', '/en/xray': '/site/en/xray.html',
+  '/en/ct': '/site/en/ct.html', '/en/ct/contrast': '/site/en/ct-contrast.html'
+};
+for (const [to, file] of Object.entries(EN)) { REDIRECTS[file] = to; if (to !== '/en/') REDIRECTS[to + '/'] = to; }
+Object.assign(REDIRECTS, { '/en': '/en/', '/en/index.html': '/en/', '/site/en/': '/en/', '/en/my': '/en/my-booking' });
 // Old application's staff and patient-cabinet addresses (not part of the new site).
 const STAFF = /^\/(admin|app|login|cabinet)(\/|$)|^\/site\/cabinet\.html$/;
 const OFFLINE_STATUS = [502, 503, 504, 521, 522, 523, 524, 530];
@@ -100,6 +108,10 @@ const NOT_FOUND_PAGE = `<!doctype html><html lang="uk"><head><meta charset="utf-
 <style>body{font:16px/1.5 system-ui,sans-serif;background:#eef4f1;color:#18221f;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;box-sizing:border-box}main{background:#fff;border-radius:18px;padding:28px;max-width:440px;box-shadow:0 10px 30px rgba(0,0,0,.08)}a{color:#0f6b6f;font-weight:700}ul{padding-left:18px}li{margin:6px 0}</style></head>
 <body><main><h1 style="margin-top:0;font-size:22px">Сторінку не знайдено</h1><p>Можливо, посилання застаріло. Ось основні розділи сайту:</p><ul><li><a href="/">Головна</a></li><li><a href="/site/price.html">Ціни і запис</a></li><li><a href="/site/military.html">Військовослужбовцям</a></li><li><a href="/#contacts">Контакти</a></li></ul></main></body></html>`;
 
+const NOT_FOUND_PAGE_EN = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#eef4f1;color:#18221f;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;box-sizing:border-box}main{background:#fff;border-radius:18px;padding:28px;max-width:440px;box-shadow:0 10px 30px rgba(0,0,0,.08)}a{color:#0f6b6f;font-weight:700}ul{padding-left:18px}li{margin:6px 0}</style></head>
+<body><main><h1 style="margin-top:0;font-size:22px">Page not found</h1><p>The link may be out of date. Here are the main sections of the site:</p><ul><li><a href="/en/">Home</a></li><li><a href="/en/price">Prices and booking</a></li><li><a href="/en/military">For military personnel</a></li><li><a href="/en/#contacts">Contacts</a></li></ul></main></body></html>`;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -124,12 +136,13 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'method_not_allowed' });
     if (SNAPSHOT_APIS.has(p)) return (await asset(env, request, `/snapshot${p}.json`, { type: 'application/json; charset=utf-8' })) || json(404, { error: 'not_found' });
     if (REDIRECTS[p]) return secure(Response.redirect(new URL(REDIRECTS[p], url.origin).toString(), 301));
+    if (EN[p]) return (await asset(env, request, EN[p], { type: 'text/html; charset=utf-8' })) || html(404, NOT_FOUND_PAGE_EN);
     if (STUDY[p]) return (await asset(env, request, STUDY[p], { type: 'text/html; charset=utf-8' })) || html(404, NOT_FOUND_PAGE);
     if (STAFF.test(p)) return html(200, STAFF_PAGE('Робочий кабінет відділення (розклад, заявки, прайс) доступний лише з комп’ютерів у мережі відділення.'));
     if (p === '/') return (await asset(env, request, '/site/index.html', { type: 'text/html; charset=utf-8' }));
     if (p.startsWith('/snapshot/')) return json(404, { error: 'not_found' });
     const found = await asset(env, request, p);
     if (found) return found;
-    return html(404, NOT_FOUND_PAGE);
+    return html(404, p.startsWith('/en/') ? NOT_FOUND_PAGE_EN : NOT_FOUND_PAGE);
   }
 };

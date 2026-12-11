@@ -131,6 +131,9 @@
     var faq = false;
     Object.keys(nodes).forEach(function (key) {
       var v = typeof texts[key] === 'string' && texts[key] ? texts[key] : null;
+      // English page (i18n.js): a text edited in the CRM shows only if the dictionary knows it; otherwise the
+      // built-in text (already in English) stays. Phone and email are the same in both languages.
+      if (v && window.SiteI18n && window.SiteI18n.lang === 'en' && !window.SiteI18n.known(v)) v = null;
       if (!force && (applied[key] || null) === v) return;
       applied[key] = v;
       nodes[key].forEach(function (el) { render(el, key, v); });

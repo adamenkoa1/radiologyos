@@ -10,7 +10,9 @@
   function readStaticGroups() {
     const info = {};
     document.querySelectorAll('main .price-group').forEach((section) => {
-      const name = ((section.querySelector('h2') || {}).textContent || '').trim();
+      // English page: the Ukrainian name stays in data-uk (i18n.js) — it is matched with the CRM groups.
+      const h2 = section.querySelector('h2');
+      const name = ((h2 && h2.getAttribute('data-uk')) || (h2 || {}).textContent || '').trim();
       if (!name) return;
       const schedule = section.querySelector('tr.schedule-row');
       info[name] = {
@@ -94,7 +96,7 @@
       if (info.queue && info.schedule) {
         const row = info.schedule;
         row.className = 'schedule-row ' + cls;
-        row.querySelectorAll('strong').forEach((s) => { s.textContent = s.textContent.replace(/^Для досліджень [\d–-]+ /, 'Для цих досліджень '); });
+        row.querySelectorAll('strong').forEach((s) => { s.textContent = s.textContent.replace(/^Для досліджень [\d–-]+ /, 'Для цих досліджень ').replace(/^No appointment is needed for examinations [\d–-]+\./, 'No appointment is needed for these examinations.'); });
         tbody.appendChild(row);
       }
       byGroup[group].forEach((svc) => {

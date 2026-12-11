@@ -201,3 +201,10 @@ a{text-decoration:none;color:inherit}
 h1,h2,h3{text-wrap:balance}
 .book-consent{margin:10px 0 4px}.book-consent .book-consent-label{font-weight:500;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:#33444f;cursor:pointer}.book-consent-label input{width:18px;height:18px;margin:1px 0 0;flex:none}.book-consent-label a{color:var(--brand,#12303a);font-weight:700}
 .book-confirm-saved{font-size:13px;margin:6px 0;color:#5c6c78}.book-confirm-saved.ok{color:#1f6b3a}.book-confirm-saved.fail{color:#9a3b2e;font-weight:700}
+/* Перемикач мови UA/EN (11.12.2026): у шапці кожної сторінки; на телефоні теж видно (nav a ховаються до 900 px). */
+.lang-nav{margin-left:auto;display:flex;align-items:center}
+.lang-switch{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:36px;padding:0 12px;border:1.5px solid currentColor;border-radius:999px;color:inherit;font-size:13px;font-weight:800;letter-spacing:.04em;text-decoration:none;opacity:.9;flex-shrink:0}
+.lang-switch:hover{opacity:1}
+.lang-switch:focus-visible{outline:3px solid var(--gold,#d8b55e);outline-offset:2px}
+.study-header nav a.lang-switch{background:transparent;margin-left:6px}
+p.muted .lang-switch{min-height:28px;min-width:38px;padding:0 10px;margin-left:10px}

@@ -8,4 +8,12 @@
   <url><loc>https://radiologyos.tech/fluorography</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://radiologyos.tech/site/military.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://radiologyos.tech/site/privacy.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://radiologyos.tech/en/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://radiologyos.tech/en/price</loc><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://radiologyos.tech/en/ct</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://radiologyos.tech/en/ct/contrast</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://radiologyos.tech/en/xray</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://radiologyos.tech/en/fluorography</loc><changefreq>weekly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://radiologyos.tech/en/military</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://radiologyos.tech/en/privacy</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
 </urlset>
