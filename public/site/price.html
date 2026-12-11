@@ -599,7 +599,7 @@ body{background:#f3f6f8}
           const tr = el('tr', cls); tr.dataset.code = it.code;
           const td = el('td');
           td.appendChild(el('div', 'service-title', it.title));
-          const helpEl = el('div', 'service-help', it.help || ''); helpEl.appendChild(el('span', 'code-hint', 'код ' + it.code)); td.appendChild(helpEl);
+          const helpEl = el('div', 'service-help', it.help || ''); helpEl.appendChild(el('span', 'code-hint', 'код ' + it.code + (it.nk026 ? ' · НК 026: ' + it.nk026 : ''))); td.appendChild(helpEl);
           tr.appendChild(td);
           tr.appendChild(el('td', 'price-cell', money(it.price) + ' грн'));
           const tdb = el('td');

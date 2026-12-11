@@ -7,7 +7,7 @@
 //   on this same address. Server not reachable → booking by messenger, the cabinet says it is unavailable.
 
 // Live booking paths → the server.
-const LIVE = /^\/(api\/(availability|site-requests|analytics)$|stats\/)/;
+const LIVE = /^\/(api\/(availability|site-requests|my-booking|analytics)$|stats\/)/;
 // Staff cabinet → the server (with cookies).
 const STAFF_PROXY = /^\/(admin(\/.*)?|login(\.html)?|api\/(auth|admin)\/.+|api\/clinical(\/.+)?|brand\/.+|_external\/.+)$/;
 // Read-only public APIs → snapshot files.
@@ -19,7 +19,9 @@ const REDIRECTS = {
   '/app': '/admin/ct-journal', '/app/': '/admin/ct-journal', '/cabinet': '/admin/ct-journal', '/cabinet/': '/admin/ct-journal', '/site/cabinet.html': '/admin/ct-journal',
   '/fluorography/': '/fluorography', '/xray/': '/xray', '/ct/': '/ct', '/ct/contrast/': '/ct/contrast',
   '/site/fluorography.html': '/fluorography', '/site/xray.html': '/xray', '/site/ct.html': '/ct', '/site/ct-contrast.html': '/ct/contrast',
-  '/favicon.ico': '/site/assets/icon.svg', '/price': '/site/price.html', '/military': '/site/military.html'
+  '/favicon.ico': '/site/assets/icon.svg', '/price': '/site/price.html', '/military': '/site/military.html',
+  // «Мій запис» (my-booking): a short address for messages to patients.
+  '/my': '/site/my-booking.html'
 };
 // Pages of the studies (made by the server, study-pages.mjs; files of the snapshot under site/).
 const STUDY = { '/fluorography': '/site/fluorography.html', '/xray': '/site/xray.html', '/ct': '/site/ct.html', '/ct/contrast': '/site/ct-contrast.html' };

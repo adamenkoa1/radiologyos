@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Мій запис — відділення променевої діагностики</title>
+<meta name="description" content="Перевірте свою заявку на дослідження: дата, час, статус і що взяти з собою."/>
+<meta name="robots" content="noindex"/>
+<meta name="referrer" content="no-referrer"/>
+<meta name="theme-color" content="#123d3a"/>
+<link rel="icon" href="/site/assets/icon.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="/site/assets/site.css">
+<style>
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f6f8;color:#18302f;line-height:1.55}
+.mb{box-sizing:border-box;width:min(620px,calc(100% - 28px));margin:28px auto 48px}
+.mb-card{background:#fff;border:1px solid #dbe3e8;border-radius:22px;padding:24px 28px;margin-bottom:16px}
+.mb h1{font-size:26px;margin:0 0 6px}.mb h2{font-size:18px;margin:0 0 10px}
+.mb .muted{color:#5c6c78;font-size:14px}.mb a{color:#12303a;font-weight:700}
+.mb form{display:grid;gap:12px;margin-top:14px}
+.mb label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.mb input{font:inherit;font-size:18px;padding:10px 12px;border:1px solid #b9c7cf;border-radius:12px;letter-spacing:.04em}
+.mb input:focus{outline:2px solid #0f6b6f;outline-offset:1px}
+.mb button{font:inherit;font-weight:700;font-size:16px;padding:12px 16px;border:0;border-radius:12px;background:#0f6b6f;color:#fff;cursor:pointer}
+.mb button[disabled]{opacity:.6;cursor:wait}
+.mb-error{color:#9b1c1c;font-weight:600;margin:4px 0 0}
+.mb-status{display:inline-block;font-weight:700;padding:4px 12px;border-radius:999px;background:#e8eef1}
+.mb-status.s-new{background:#fff4d6;color:#6b4a00}.mb-status.s-confirmed{background:#dff3e6;color:#145a2e}
+.mb-status.s-arrived,.mb-status.s-completed{background:#e1eef6;color:#163f5a}.mb-status.s-no_show,.mb-status.s-cancelled{background:#f6e1e1;color:#7a1f1f}
+.mb dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0}.mb dt{color:#5c6c78}.mb dd{margin:0;font-weight:600}
+.mb ul{padding-left:20px;margin:6px 0}.mb-memo h3{font-size:16px;margin:14px 0 4px}.mb-memo p{margin:0}
+@media(max-width:560px){.mb-card{padding:18px 16px;border-radius:16px}.mb h1{font-size:22px}}
+</style>
+</head><body>
+<main class="mb">
+  <p class="muted"><a href="/">← На головну</a></p>
+  <section class="mb-card">
+    <h1>Мій запис</h1>
+    <p class="muted">Введіть код заявки (його показав сайт після запису й він є в повідомленні адміністратору) та останні 4 цифри телефону, який ви вказали в заявці.</p>
+    <form id="mb-form" autocomplete="off" novalidate>
+      <label>Код заявки
+        <input id="mb-code" name="code" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Напр. K7F3" required>
+      </label>
+      <label>Останні 4 цифри телефону
+        <input id="mb-phone" name="phone4" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+      </label>
+      <button type="submit" id="mb-submit">Показати запис</button>
+      <p class="mb-error" id="mb-error" role="alert" hidden></p>
+    </form>
+  </section>
+  <section class="mb-card" id="mb-result" hidden aria-live="polite">
+    <h2>Заявка №<span id="mb-r-code"></span></h2>
+    <span class="mb-status" id="mb-r-status"></span>
+    <p class="muted" id="mb-r-hint"></p>
+    <dl>
+      <dt>Дата</dt><dd id="mb-r-date"></dd>
+      <dt>Час</dt><dd id="mb-r-time"></dd>
+      <dt>Дослідження</dt><dd><ul id="mb-r-items"></ul></dd>
+      <dt id="mb-r-total-label">До сплати</dt><dd id="mb-r-total"></dd>
+    </dl>
+  </section>
+  <section class="mb-card mb-memo" id="mb-memo" hidden>
+    <h2>Пам’ятка перед візитом</h2>
+    <div id="mb-memo-list"></div>
+  </section>
+  <section class="mb-card">
+    <p class="muted" style="margin:0">Змінити або скасувати запис — у месенджері, де ви надсилали заявку, або за телефоном відділення: <a href="tel:+380972808899">+380 97 280 88 99</a>.</p>
+  </section>
+</main>
+<script src="/site/assets/my-booking.js" defer></script>
+</body></html>

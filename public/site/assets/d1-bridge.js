@@ -35,6 +35,8 @@ import { normalizePhone } from './patient-phone.js';
   // consent — галочка згоди на обробку персональних даних; website і elapsedMs — захист від ботів
   // (приховане поле, яке людина не заповнює, і час заповнення форми).
   let lastTelegram = '';
+  // Код, під яким заявку збережено (сервер додає -2, якщо такий код уже є) — для посилання «Мій запис».
+  let lastSavedCode = '';
   function saveRequest(code, category, data, channel) {
     try {
       return fetch('/api/site-requests', {
@@ -50,6 +52,7 @@ import { normalizePhone } from './patient-phone.js';
       }).then(async (r) => {
         // Відповідь: { code, telegram } — посилання на бота відділення, щоб отримати підтвердження в Telegram (якщо бот увімкнено).
         const d = r.ok ? await r.json().catch(() => ({})) : {};
+        lastSavedCode = typeof d.code === 'string' && /^[A-HJ-NP-Z2-9]{4,6}(-\d{1,3})?$/.test(d.code) ? d.code : '';
         lastTelegram = typeof d.telegram === 'string' && /^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=[A-Za-z0-9_-]{16}$/.test(d.telegram) ? d.telegram : '';
         return r.ok;
       }).catch(() => false);
@@ -431,8 +434,19 @@ import { normalizePhone } from './patient-phone.js';
         savedEl.classList.toggle('ok', ok);
         savedEl.classList.toggle('fail', !ok);
         savedEl.textContent = ok
-          ? 'Заявку' + (code ? ' №' + code : '') + ' збережено у відділенні. Адміністратор підтвердить запис у месенджері.'
+          ? 'Заявку' + ((lastSavedCode || code) ? ' №' + (lastSavedCode || code) : '') + ' збережено у відділенні. Адміністратор підтвердить запис у месенджері.'
           : 'Не вдалося зберегти заявку на сайті. Обов’язково надішліть повідомлення в ' + channel + ' або зателефонуйте.';
+        // «Мій запис»: перевірити дату, час і статус за кодом і останніми цифрами телефону.
+        const savedCode = lastSavedCode || code;
+        if (ok && savedCode && !box.querySelector('.book-confirm-my')) {
+          const p = document.createElement('p');
+          p.className = 'book-confirm-text book-confirm-my';
+          const a = document.createElement('a');
+          a.href = '/site/my-booking.html#' + encodeURIComponent(savedCode);
+          a.textContent = 'Мій запис';
+          p.append('Статус заявки №' + savedCode + ' можна перевірити на сторінці ', a, ' (потрібні код і останні 4 цифри телефону).');
+          savedEl.after(p);
+        }
         // Безкоштовне підтвердження й нагадування від бота відділення в Telegram.
         if (ok && lastTelegram && !box.querySelector('.book-confirm-tg')) {
           const a = document.createElement('a');
