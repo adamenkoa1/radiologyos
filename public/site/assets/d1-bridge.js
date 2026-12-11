@@ -44,7 +44,7 @@ import { normalizePhone } from './patient-phone.js';
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           code, name: data.name, phone: data.phone, category: /військ/i.test(category) ? 'military' : 'civilian', channel,
-          date: data.date, time: data.time, items: data.items.map((it) => ({ code: it.code })),
+          date: data.date, time: data.time, items: data.items.map((it) => ({ code: it.code })), eReferral: data.eReferral || '',
           consent: data.consent === true, website: data.website || '', elapsedMs: data.elapsedMs,
           attribution: (window.rosAttribution && window.rosAttribution()) || undefined
         }),
@@ -61,9 +61,17 @@ import { normalizePhone } from './patient-phone.js';
 
   // Час — точна година з «Графіка роботи» (/api/availability), яку пацієнт обрав у формі.
 
-  function bookingMessage(name, phone, category, items, date, time, code) {
+  // Номер е-направлення (необов'язковий): 16 символів → «1234-5678-9012-3456»; '' — порожньо; null — помилка.
+  function cleanEReferral(value) {
+    const raw = String(value || '').toUpperCase().replace(/[\s\-–—]/g, '');
+    if (!raw) return '';
+    return /^[0-9A-Z]{16}$/.test(raw) ? raw.match(/.{4}/g).join('-') : null;
+  }
+
+  function bookingMessage(name, phone, category, items, date, time, code, eReferral) {
     const lines = [`Добрий день! Хочу записатися на дослідження.${code ? ' Заявка №' + code : ''}`, `Пацієнт: ${name}`];
     lines.push(`Телефон: +${phone}`);
+    if (eReferral) lines.push(`Е-направлення: ${eReferral}`);
     if (category) lines.push(`Категорія: ${category}`);
     lines.push('Дослідження:');
     let total = 0;
@@ -196,6 +204,8 @@ import { normalizePhone } from './patient-phone.js';
     const phoneEl = document.getElementById(ids.phone);
     const dateEl = document.getElementById(ids.date);
     const timeEl = document.getElementById(ids.time);
+    const refEl = ids.eReferral ? document.getElementById(ids.eReferral) : null;
+    if (refEl) refEl.addEventListener('input', () => clearInvalid(refEl));
     // Нативний пікер дати не пропонує минулі дні (користувач усе ще може ввести
     // вручну — це перевіряє collect()).
     if (dateEl && dateEl.type === 'date' && !dateEl.min) dateEl.min = kyivToday();
@@ -345,8 +355,10 @@ import { normalizePhone } from './patient-phone.js';
       if (!name) { markInvalid(nameEl); return null; }
       if (!phone) { markInvalid(phoneEl, 'Вкажіть номер телефону, щоб ми могли підтвердити запис'); return null; }
       if (!date) { markInvalid(dateEl); return null; }
+      const eReferral = cleanEReferral(refEl && refEl.value);
+      if (eReferral === null) { markInvalid(refEl); return null; }
       if (consentEl && !consentEl.checked) { markInvalid(consentEl); return null; }
-      const guard = { consent: !consentEl || consentEl.checked, website: trapEl ? trapEl.value : '', elapsedMs: Date.now() - openedAt };
+      const guard = { consent: !consentEl || consentEl.checked, website: trapEl ? trapEl.value : '', elapsedMs: Date.now() - openedAt, eReferral };
       if (offline && !time) {
         const today = kyivToday();
         if (date < today) { markInvalid(dateEl, 'Ця дата вже минула — оберіть сьогоднішню або пізнішу.'); return null; }
@@ -371,7 +383,7 @@ import { normalizePhone } from './patient-phone.js';
           window.rosTrack('booking_started', { serviceCode: first.code || '' });
         }
         const code = requestCode();
-        const text = bookingMessage(data.name, data.phone, category, data.items, data.date, data.time, code);
+        const text = bookingMessage(data.name, data.phone, category, data.items, data.date, data.time, code, data.eReferral);
         const channel = ['viber', 'telegram'].includes(btn.dataset.book) ? btn.dataset.book : 'whatsapp';
         const saved = saveRequest(code, category, data, channel);
         if (btn.dataset.book === 'whatsapp') {
@@ -498,13 +510,13 @@ import { normalizePhone } from './patient-phone.js';
 
   bindBooking(
     document.getElementById('requestForm'),
-    { name: 'patientName', phone: 'patientPhone', date: 'desiredDate', time: 'desiredTime' },
+    { name: 'patientName', phone: 'patientPhone', date: 'desiredDate', time: 'desiredTime', eReferral: 'eReferral' },
     () => (typeof cart !== 'undefined' && Array.isArray(cart) ? cart : []),
     'Цивільний пацієнт',
   );
   bindBooking(
     document.getElementById('militaryRequestForm'),
-    { name: 'militaryPatientName', phone: 'militaryPatientPhone', date: 'militaryDesiredDate', time: 'militaryDesiredTime' },
+    { name: 'militaryPatientName', phone: 'militaryPatientPhone', date: 'militaryDesiredDate', time: 'militaryDesiredTime', eReferral: 'militaryEReferral' },
     () => (typeof militaryCart !== 'undefined' && Array.isArray(militaryCart) ? militaryCart : []),
     'Військовослужбовець',
   );
