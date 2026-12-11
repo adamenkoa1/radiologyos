@@ -7,7 +7,7 @@
 //   on this same address. Server not reachable → booking by messenger, the cabinet says it is unavailable.
 
 // Live booking paths → the server.
-const LIVE = /^\/(api\/(availability|site-requests|my-booking|analytics)$|stats\/)/;
+const LIVE = /^\/(api\/(availability|nearest-slots|site-requests|my-booking|analytics)$|stats\/)/;
 // Staff cabinet → the server (with cookies).
 const STAFF_PROXY = /^\/(admin(\/.*)?|login(\.html)?|api\/(auth|admin)\/.+|api\/clinical(\/.+)?|brand\/.+|_external\/.+)$/;
 // Read-only public APIs → snapshot files.

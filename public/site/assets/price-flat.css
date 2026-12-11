@@ -11,10 +11,14 @@
 .price-flat .gtag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.5;border-radius:999px;padding:1px 9px;margin:0 0 6px;background:var(--gt-bg);color:var(--gt)}
 .price-flat td.price-cell{white-space:nowrap;font-weight:700}
 .price-flat .shared-schedule{border-left:0}
+/* «Найближчий вільний час» під кнопкою «Записатися» (сторінка «Ціни»). */
+.price-flat .row-next{margin-top:6px;font-size:12px;line-height:1.35;color:#2f6e48;white-space:nowrap}
+.price-flat .row-next strong{font-weight:750}
 @media(max-width:700px){
   .price-flat tr{grid-template-columns:1fr auto!important}
   .price-flat tr td:first-child{padding-left:14px}
   .price-flat .row-add{grid-column:1/-1;margin:0 8px 10px;width:calc(100% - 16px)}
+  .price-flat .row-next{grid-column:1/-1;margin:-4px 14px 10px;white-space:normal}
   .price-flat .military-book-cell{grid-column:1/-1}
   .price-flat.military tr{grid-template-columns:1fr!important}
 }

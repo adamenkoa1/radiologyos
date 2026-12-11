@@ -624,6 +624,7 @@ body{background:#f3f6f8}
     }
     container.replaceChildren(frag);
     bindToggles();
+    markNearest();
     // Перехід за якорем (#ct тощо): прокрутити до групи й коротко підсвітити її першу позицію.
     const target = location.hash && document.getElementById(location.hash.slice(1));
     if (target) {
@@ -633,6 +634,29 @@ body{background:#f3f6f8}
       setTimeout(() => { target.style.outlineColor = 'transparent'; }, 1800);
     }
   }
+  // «Найближчий вільний час» під кнопкою «Записатися» (/api/nearest-slots — живий сервер відділення).
+  // Сервер недоступний або вільного часу на 30 днів немає — рядок не показуємо; точний час обирають у формі.
+  let nearest = null;
+  const DAYS = ['нд', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  function whenText(slot, from) {
+    const d = new Date(slot.date + 'T12:00:00Z'), f = new Date(from + 'T12:00:00Z');
+    const diff = Math.round((d - f) / 86400000);
+    const day = diff === 0 ? 'сьогодні' : diff === 1 ? 'завтра'
+      : DAYS[d.getUTCDay()] + ' ' + slot.date.slice(8, 10) + '.' + slot.date.slice(5, 7);
+    return day + ' о ' + slot.time;
+  }
+  function markNearest() {
+    container.querySelectorAll('.row-next').forEach(n => n.remove());
+    if (!nearest || !nearest.slots) return;
+    container.querySelectorAll('tr[data-code]').forEach(tr => {
+      const slot = nearest.slots[tr.dataset.code], btn = tr.querySelector('button.row-add');
+      if (!slot || !btn || btn.disabled) return;
+      const n = el('div', 'row-next');
+      n.appendChild(document.createTextNode('Найближчий вільний час: '));
+      n.appendChild(el('strong', null, whenText(slot, nearest.from)));
+      btn.parentElement.appendChild(n);
+    });
+  }
   bindToggles();
   const get = (u) => fetch(u, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   Promise.all([get('/api/public-services'), get('/api/public-hours')]).then(([d, h]) => {
@@ -641,6 +665,7 @@ body{background:#f3f6f8}
     if (civ.length) document.querySelectorAll('.floating-cart, .cart-button').forEach(b => { b.style.display = civ.some(x => x.mode === 'booking') ? '' : 'none'; });
     if (d && Array.isArray(d.pricelist) && d.pricelist.length) render(d, h && Array.isArray(h.hours) && h.hours.length ? h.hours : null);
   });
+  get('/api/nearest-slots?category=civilian').then((n) => { if (n && n.slots && n.from) { nearest = n; markNearest(); } });
 })();
 </script>
 <script src="/site/assets/schedule-hints.js" defer></script>
