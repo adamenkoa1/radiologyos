@@ -22,6 +22,7 @@ body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;ba
 .mb-error{color:#9b1c1c;font-weight:600;margin:4px 0 0}
 .mb-status{display:inline-block;font-weight:700;padding:4px 12px;border-radius:999px;background:#e8eef1}
 .mb-status.s-new{background:#fff4d6;color:#6b4a00}.mb-status.s-confirmed{background:#dff3e6;color:#145a2e}
+.mb-res{margin-left:6px}.mb-res.r-preparing,.mb-res.r-partial{background:#fff4d6;color:#6b4a00}.mb-res.r-ready{background:#dff3e6;color:#145a2e}.mb-res.r-issued{background:#e8eef1;color:#33434c}
 .mb-status.s-arrived,.mb-status.s-completed{background:#e1eef6;color:#163f5a}.mb-status.s-no_show,.mb-status.s-cancelled{background:#f6e1e1;color:#7a1f1f}
 .mb dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0}.mb dt{color:#5c6c78}.mb dd{margin:0;font-weight:600}
 .mb ul{padding-left:20px;margin:6px 0}.mb-memo h3{font-size:16px;margin:14px 0 4px}.mb-memo p{margin:0}
@@ -47,6 +48,7 @@ body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;ba
   <section class="mb-card" id="mb-result" hidden aria-live="polite">
     <h2>Request No. <span id="mb-r-code"></span></h2>
     <span class="mb-status" id="mb-r-status"></span>
+    <span class="mb-status mb-res" id="mb-r-result" hidden></span>
     <p class="muted" id="mb-r-hint"></p>
     <dl>
       <dt>Date</dt><dd id="mb-r-date"></dd>

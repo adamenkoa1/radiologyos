@@ -25,7 +25,12 @@
     const st = $('mb-r-status');
     st.textContent = b.statusText;
     st.className = 'mb-status s-' + String(b.status).replace(/[^a-z_]/g, '');
-    $('mb-r-hint').textContent = b.statusHint || '';
+    // «Результат готовий» (12.12.2026): only the state of the result after a done visit, never its content.
+    const res = $('mb-r-result'), r = b.result && typeof b.result === 'object' ? b.result : null;
+    res.hidden = !r;
+    res.textContent = r ? r.text + (r.progress ? ` (${r.progress})` : '') : '';
+    res.className = 'mb-status mb-res' + (r ? ' r-' + String(r.state).replace(/[^a-z]/g, '') : '');
+    $('mb-r-hint').textContent = (r && r.hint) || b.statusHint || '';
     $('mb-r-date').textContent = dateText(b.date);
     $('mb-r-time').textContent = b.time || '—';
     const ul = $('mb-r-items');

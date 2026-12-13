@@ -24,6 +24,7 @@
     // Hours: «пн–пт 10:00–11:30», «пн–пт 14:00, 15:00.», «щодня цілодобово».
     [new RegExp('^(' + DAY + '(?:[–,-]' + DAY + ')*) (\\d[\\d:–, -]*\\.?)$', 'i'), function (m) { var d = days(m[1]); return d && d + ' ' + m[2]; }],
     [new RegExp('^(' + DAY + '(?:[–,-]' + DAY + ')*) (.+)$', 'i'), function (m, sub) { var d = days(m[1]), r = sub(m[2]); return d && r != null ? d + ' ' + r : null; }],
+    [/^Результат готується \(готово (\d+) з (\d+)\)$/, function (m) { return 'Result in progress (' + m[1] + ' of ' + m[2] + ' ready)'; }],
     [/^щодня (.+)$/, function (m, sub) { var r = sub(m[1]); return r == null ? null : 'daily ' + r; }],
     // «12 грудня 2026 (п’ятниця)» — «Мій запис».
     [/^(\d{1,2}) ([а-яії]+) (\d{4}) \(([а-яії’]+)\)$/, function (m) {
@@ -635,6 +636,13 @@
     "Візит відмічено у відділенні.": "Your visit has been recorded at the department.",
     "Дослідження проведено": "Examination completed",
     "Про готовність результату вам повідомлять у месенджері або телефоном.": "You will be told in the messenger or by phone when the result is ready.",
+    "Результат готується": "Result in progress",
+    "Лікар описує дослідження. Коли результат буде готовий, тут з’явиться позначка.": "The doctor is reporting on the examination. When the result is ready, it will be shown here.",
+    "Частина досліджень уже описана. Коли буде готово все, тут з’явиться позначка.": "Some of the examinations are already reported. When everything is ready, it will be shown here.",
+    "Результат готовий": "Result ready",
+    "Отримати його можна у відділенні променевої діагностики в робочий час. Візьміть паспорт або інший документ із фото.": "You can collect it at the Diagnostic Radiology Department during working hours. Bring your passport or another photo ID.",
+    "Результат видано": "Result collected",
+    "Результат уже отримано у відділенні. Якщо потрібна копія, зверніться у відділення.": "The result has already been collected at the department. If you need a copy, contact the department.",
     "Візит пропущено": "Visit missed",
     "Якщо потрібно, запишіться знову на сайті або зателефонуйте у відділення.": "If needed, book again on the site or call the department.",
     "Запис скасовано": "Appointment cancelled",
