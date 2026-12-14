@@ -1,0 +1,142 @@
+[
+  {
+    "device": "iPhone 15 (Safari)",
+    "page": "Головна",
+    "ok": true,
+    "loadMs": 1533,
+    "problems": [],
+    "screenshot": "iphone-home.png"
+  },
+  {
+    "device": "iPhone 15 (Safari)",
+    "page": "Ціни",
+    "ok": true,
+    "loadMs": 853,
+    "problems": [],
+    "screenshot": "iphone-price.png"
+  },
+  {
+    "device": "iPhone 15 (Safari)",
+    "page": "Військовим",
+    "ok": true,
+    "loadMs": 541,
+    "problems": [],
+    "screenshot": "iphone-military.png"
+  },
+  {
+    "device": "iPhone 15 (Safari)",
+    "page": "Запис (Ціни)",
+    "ok": true,
+    "problems": [],
+    "screenshot": "iphone-booking.png",
+    "hours": {
+      "shown": 10,
+      "free": 10
+    }
+  },
+  {
+    "device": "Android, Pixel 7 (Chrome)",
+    "page": "Головна",
+    "ok": true,
+    "loadMs": 294,
+    "problems": [],
+    "screenshot": "android-home.png"
+  },
+  {
+    "device": "Android, Pixel 7 (Chrome)",
+    "page": "Ціни",
+    "ok": true,
+    "loadMs": 196,
+    "problems": [],
+    "screenshot": "android-price.png"
+  },
+  {
+    "device": "Android, Pixel 7 (Chrome)",
+    "page": "Військовим",
+    "ok": true,
+    "loadMs": 164,
+    "problems": [],
+    "screenshot": "android-military.png"
+  },
+  {
+    "device": "Android, Pixel 7 (Chrome)",
+    "page": "Запис (Ціни)",
+    "ok": true,
+    "problems": [],
+    "screenshot": "android-booking.png",
+    "hours": {
+      "shown": 10,
+      "free": 10
+    }
+  },
+  {
+    "device": "iPad (Safari)",
+    "page": "Головна",
+    "ok": true,
+    "loadMs": 643,
+    "problems": [],
+    "screenshot": "ipad-home.png"
+  },
+  {
+    "device": "iPad (Safari)",
+    "page": "Ціни",
+    "ok": true,
+    "loadMs": 473,
+    "problems": [],
+    "screenshot": "ipad-price.png"
+  },
+  {
+    "device": "iPad (Safari)",
+    "page": "Військовим",
+    "ok": true,
+    "loadMs": 464,
+    "problems": [],
+    "screenshot": "ipad-military.png"
+  },
+  {
+    "device": "iPad (Safari)",
+    "page": "Запис (Ціни)",
+    "ok": true,
+    "problems": [],
+    "screenshot": "ipad-booking.png",
+    "hours": {
+      "shown": 10,
+      "free": 10
+    }
+  },
+  {
+    "device": "Маленький Android, Galaxy S9+ (Chrome)",
+    "page": "Головна",
+    "ok": true,
+    "loadMs": 391,
+    "problems": [],
+    "screenshot": "galaxy-small-home.png"
+  },
+  {
+    "device": "Маленький Android, Galaxy S9+ (Chrome)",
+    "page": "Ціни",
+    "ok": true,
+    "loadMs": 198,
+    "problems": [],
+    "screenshot": "galaxy-small-price.png"
+  },
+  {
+    "device": "Маленький Android, Galaxy S9+ (Chrome)",
+    "page": "Військовим",
+    "ok": true,
+    "loadMs": 155,
+    "problems": [],
+    "screenshot": "galaxy-small-military.png"
+  },
+  {
+    "device": "Маленький Android, Galaxy S9+ (Chrome)",
+    "page": "Запис (Ціни)",
+    "ok": true,
+    "problems": [],
+    "screenshot": "galaxy-small-booking.png",
+    "hours": {
+      "shown": 10,
+      "free": 10
+    }
+  }
+]
