@@ -10,6 +10,10 @@
 const LIVE = /^\/(api\/(availability|nearest-slots|site-requests|my-booking|analytics)$|stats\/)/;
 // Staff cabinet → the server (with cookies).
 const STAFF_PROXY = /^\/(admin(\/.*)?|login(\.html)?|api\/(auth|admin)\/.+|api\/clinical(\/.+)?|brand\/.+|_external\/.+)$/;
+// 19.12.2026 (owner: «максимально просто»): the staff cabinet, the image viewer and the outside doctor's link open on
+// the server's own address (ORIGIN, crm.radiologyos.tech) — one sign-in, the images on the same address as the pages,
+// and heavy image traffic does not go through this Worker. Only page opens are redirected; other requests are proxied.
+const TO_SERVER = /^\/(admin(\/.*)?|login(\.html)?|ohif(\/.*)?|dicom-web(\/.*)?|s\/[A-Za-z0-9_-]{43})$/;
 // Read-only public APIs → snapshot files.
 const SNAPSHOT_APIS = new Set(['/api/public-services', '/api/public-hours', '/api/public-content', '/api/site-content', '/api/department-profile', '/api/tariffs']);
 // Old addresses of the site.
@@ -125,6 +129,9 @@ export default {
       const r = await toServer(request, env, url, { cookies: false });
       if (r === 'cross-site') return json(403, { error: 'cross_site_request' });
       return r ? secure(r) : json(503, { error: 'offline', message: 'The department server is not reachable right now.' });
+    }
+    if (env.ORIGIN && (request.method === 'GET' || request.method === 'HEAD') && TO_SERVER.test(p) && !url.searchParams.has('edit')) {
+      return secure(Response.redirect(new URL(p + url.search, env.ORIGIN).toString(), 302), { cache: 'no-store' });
     }
     if (env.ORIGIN && (STAFF_PROXY.test(p) || (url.searchParams.has('edit') && request.method === 'GET'))) {
       const r = await toServer(request, env, url, { cookies: true, timeoutMs: 25000 });
