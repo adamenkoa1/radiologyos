@@ -15,7 +15,7 @@ const STAFF_PROXY = /^\/(admin(\/.*)?|login(\.html)?|api\/(auth|admin)\/.+|api\/
 // and heavy image traffic does not go through this Worker. Only page opens are redirected; other requests are proxied.
 const TO_SERVER = /^\/(admin(\/.*)?|login(\.html)?|ohif(\/.*)?|dicom-web(\/.*)?|s\/[A-Za-z0-9_-]{43})$/;
 // Read-only public APIs → snapshot files.
-const SNAPSHOT_APIS = new Set(['/api/public-services', '/api/public-hours', '/api/public-content', '/api/site-content', '/api/department-profile', '/api/tariffs']);
+const SNAPSHOT_APIS = new Set(['/api/public-services', '/api/public-hours', '/api/public-content']);
 // Old addresses of the site.
 const REDIRECTS = {
   '/index.html': '/', '/site': '/', '/site/': '/', '/site/index.html': '/',

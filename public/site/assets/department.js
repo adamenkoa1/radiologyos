@@ -93,8 +93,6 @@ const DEFAULT_SITECONTENT = {
   storefrontType: 'paid_and_free'
 };
 
-// Фірмовий колір застосовується на всіх сторінках вітрини (з кешу
-// localStorage; свіже значення тягне головна через /api/site-content).
 function applyBrandColor(c) {
   if (!c || !c.brandColor) return;
   var m = /^#([0-9a-f]{6})$/i.exec(c.brandColor);
@@ -104,10 +102,6 @@ function applyBrandColor(c) {
   r.style.setProperty('--brand', c.brandColor);
   r.style.setProperty('--brand-dark', dark);
 }
-// Застосовуємо контент вітрини на сторінках прайсу/військових/про нас:
-// колір теми + тексти груп «Сторінка цивільних» і «Сторінка військових»
-// з редактора. Спершу з кешу localStorage (миттєво), потім свіже значення
-// з /api/site-content (єдине джерело, як на головній).
 function applySiteContent(c) {
   if (!c || typeof c !== 'object') return;
   applyBrandColor(c);
@@ -118,11 +112,6 @@ function applySiteContent(c) {
   set('scMilNotice', c.milNotice); set('scMilLead', c.milLead);
 }
 try { applySiteContent(getSiteContent()); } catch (e) {}
-try {
-  fetch('/api/site-content').then(function (r) { return r.json(); }).then(function (d) {
-    if (d && d.content) { applySiteContent(d.content); try { saveSiteContent(d.content); } catch (e) {} }
-  }).catch(function () {});
-} catch (e) {}
 
 function getSiteContent() {
   try {
