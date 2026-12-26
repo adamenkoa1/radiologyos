@@ -1,6 +1,6 @@
 # radiologyos.tech — сайт відділення променевої діагностики
 
-Цей репозиторій оновлюється **автоматично** сервером відділення (проєкт radiology-next):
+Ця гілка оновлюється **автоматично** сервером відділення (проєкт radiology-next):
 коли в CRM змінюються ціни, графік роботи або тексти сайту, сервер робить знімок сайту
 (`public/`) і надсилає його сюди. GitHub Actions (`.github/workflows/deploy.yml`) публікує його
 на Cloudflare (radiologyos.tech).
@@ -18,5 +18,4 @@
 Не редагуйте файли тут вручну — наступний знімок їх перезапише. Джерело: radiology-next,
 `scripts/export-site.mjs` і папка `edge/`.
 
-Попередня версія (застосунок RadiologyOS на Next.js, D1, R2) збережена в гілці `legacy-app`.
-Повернути її: в Actions запустити її `deploy.yml` або злити гілку назад у `main`.
+Порядок публікації і відкат: `docs/SITE-PUBLISHING.md` у radiology-next (гілка `main`).

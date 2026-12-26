@@ -2,7 +2,7 @@
 // Check of the public site on phones and tablets (Playwright: iPhone and iPad — WebKit, the engine of Safari;
 // Android — Chromium). Opens the pages like a visitor, takes screenshots, checks that nothing sticks out of the screen,
 // that there are no script errors, and walks the booking form up to the messenger buttons (does NOT send anything).
-// Runs weekly in GitHub Actions of the site repository in the Playwright image (edge/mobile-check.yml; results →
+// Runs weekly in GitHub Actions of the site repository in the Playwright image (.github/workflows/mobile-check.yml; results →
 // branch mobile-check, read by C:\AI-Admin\agent\weekly-site-report.ps1) — not in the VM: browsers need more memory.
 //   node mobile-check.mjs --site https://radiologyos.tech --out out
 // Prints JSON: [{ device, page, ok, problems[], screenshot }] + the booking walk per device.
